@@ -24,12 +24,12 @@ ai_summary_tab = "経済"
 #  ・color … タブの色（#から始まる色コード）
 # -----------------------------------------------------------
 [[tabs]]
-name = "経済"
-color = "#7cc22b"
-
-[[tabs]]
 name = "AI・DX"
 color = "#e0559a"
+
+[[tabs]]
+name = "経済"
+color = "#7cc22b"
 
 [[tabs]]
 name = "物流"
