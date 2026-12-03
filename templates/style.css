@@ -374,6 +374,84 @@ body::before {
   :root { --glass: rgba(255, 255, 255, 0.88); --glass-strong: rgba(255, 255, 255, 0.92); }
 }
 
+/* ---------- ヘッダーのリンク（週間まとめ ⇔ 今朝のニュース） ---------- */
+.header-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-link {
+  padding: 4px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(180deg, #e9649f 0%, #c94a88 100%);
+  border-radius: 999px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.nav-link:hover { filter: brightness(1.05); }
+
+/* ---------- 週間まとめページ ---------- */
+.bubble-label {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 1px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(90deg, #6f42c1, #2b9be8);
+  border-radius: 999px;
+}
+
+.weekly {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 16px 16px;
+}
+
+.section-title {
+  margin: 18px 4px 10px;
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
+}
+
+.weekly-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.weekly-text {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.weekly-card .news-list { border-top: 1px solid var(--glass-line); }
+.weekly-card .headline { font-size: 0.85rem; font-weight: 500; }
+
+.hint-card .card-title::before { background: linear-gradient(180deg, #f3a33b, #e0559a); }
+
+.refs-label {
+  margin: 0;
+  padding: 6px 16px;
+  font-size: 0.75rem;
+  color: var(--sub);
+  border-top: 1px solid var(--glass-line);
+}
+
+.archive { margin-top: 24px; }
+.archive summary { padding: 12px 16px; font-weight: 700; cursor: pointer; }
+.archive ul { margin: 0; padding: 0 16px 12px 36px; }
+.archive li { padding: 3px 0; }
+.archive a { color: var(--text); }
+
 /* ---------- スマホ ---------- */
 @media (max-width: 600px) {
   .site-header { margin-top: 12px; padding: 0 12px; }
@@ -384,6 +462,9 @@ body::before {
   .bubble { padding: 8px 12px 10px; }
   .bubble p { font-size: 0.88rem; line-height: 1.6; }
   .updated { padding: 2px 10px; font-size: 0.72rem; }
+  .nav-link { padding: 2px 10px; font-size: 0.75rem; }
+  .weekly { padding: 4px 12px 12px; }
+  .weekly-grid { grid-template-columns: 1fr; }
   .tab-bar { padding: 10px 12px 0; }
   .tab-bar .inner { padding: 6px; gap: 6px; }
   .tab { flex: 1 1 0; padding: 9px 7px; font-size: 1rem; letter-spacing: 0.05em; }
