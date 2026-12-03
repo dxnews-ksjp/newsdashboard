@@ -176,18 +176,6 @@ body::before {
   font-weight: 500;
 }
 
-.bubble-label {
-  position: relative;
-  display: inline-block;
-  margin-bottom: 4px;
-  padding: 1px 10px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(90deg, #6f42c1, #2b9be8);
-  border-radius: 999px;
-}
-
 @media (prefers-color-scheme: dark) {
   .bubble { color: #eaf0f7; background: rgba(20, 28, 42, 0.85); border-color: rgba(255, 255, 255, 0.15); }
   .bubble::before { border-color: rgba(255, 255, 255, 0.15); }
