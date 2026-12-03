@@ -1,8 +1,7 @@
 """GoogleニュースのRSSからトピックごとの見出しを集め、public/index.html を作るスクリプト。
 
 使い方:  python scripts/build.py
-Python 3.11 以上で動きます。AIのまとめを入れるときだけ anthropic パッケージと
-環境変数 ANTHROPIC_API_KEY が必要です（なくてもページは作れます）。
+Python 3.11 以上で動きます（追加のインストールは不要です）。
 """
 
 import html
@@ -16,12 +15,13 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-from ai_comment import generate_comment
-
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_FILE = ROOT / "topics.toml"
 TEMPLATE_DIR = ROOT / "templates"
 OUTPUT_DIR = ROOT / "public"
+
+# topics.toml に greeting がないときに吹き出しへ表示する文
+DEFAULT_GREETING = "おはよう！今朝のニュースを届けに来たよ！気になる記事をチェックしてね！"
 
 JST = timezone(timedelta(hours=9))
 RSS_URL = "https://news.google.com/rss/search?q={query}&hl=ja&gl=JP&ceid=JP:ja"
@@ -147,11 +147,10 @@ def render_tabs(tabs, cards_by_tab):
     )
 
 
-def render_page(title, subtitle, content, updated_at, comment, ai_label_text):
+def render_page(title, subtitle, content, updated_at, greeting):
     title = html.escape(title)
     subtitle_html = f'\n        <p class="subtitle">{html.escape(subtitle)}</p>' if subtitle else ""
-    comment_html = "<br>".join(html.escape(line) for line in comment.splitlines() if line.strip())
-    ai_label = f'<span class="bubble-label">{html.escape(ai_label_text)}</span>' if ai_label_text else ""
+    greeting_html = "<br>".join(html.escape(line) for line in greeting.splitlines() if line.strip())
     return f"""<!doctype html>
 <html lang="ja">
 <head>
@@ -171,7 +170,7 @@ def render_page(title, subtitle, content, updated_at, comment, ai_label_text):
     </div>
     <div class="brand">
       <img class="character" src="character.png" alt="" width="286" height="281">
-      <div class="bubble">{ai_label}<p>{comment_html}</p></div>
+      <div class="bubble"><p>{greeting_html}</p></div>
     </div>
   </div>
 </header>
@@ -189,7 +188,6 @@ def main():
     tabs = config.get("tabs", [])
     tab_names = [t["name"] for t in tabs]
     cards_by_tab = {}
-    headlines_by_tab = {}  # AIのまとめ用：{タブ名: {トピック名: [見出し, ...]}}
     failures = 0
     for topic in config["topics"]:
         items, error = [], False
@@ -206,21 +204,9 @@ def main():
             print(f"[注意] {topic['name']}: タブ「{tab}」が見つからないため「{tab_names[0]}」に表示します", file=sys.stderr)
             tab = tab_names[0]
         cards_by_tab.setdefault(tab, []).append(render_card(topic, items, error, show_items))
-        if items:
-            headlines_by_tab.setdefault(tab or "ニュース", {})[topic["name"]] = [i["title"] for i in items]
 
     if failures == len(config["topics"]):
         sys.exit("すべてのトピックで取得に失敗したため、ページを更新しませんでした。")
-
-    # 吹き出しのまとめ：ai_summary_tab で指定したタブの見出しだけをAIに渡す
-    summary_tab = config.get("ai_summary_tab", "")
-    if summary_tab:
-        target = {summary_tab: headlines_by_tab.get(summary_tab, {})}
-        label = f"AIによるまとめ({summary_tab})"
-    else:
-        target = headlines_by_tab
-        label = "AIによるまとめ"
-    comment, by_ai = generate_comment(target)
 
     OUTPUT_DIR.mkdir(exist_ok=True)
     page = render_page(
@@ -228,8 +214,7 @@ def main():
         config.get("subtitle", ""),
         render_tabs(tabs, cards_by_tab),
         datetime.now(JST),
-        comment,
-        label if by_ai else "",
+        config.get("greeting", DEFAULT_GREETING),
     )
     (OUTPUT_DIR / "index.html").write_text(page, encoding="utf-8")
     # デザイン用のファイル（style.css・キャラクター画像など）を公開フォルダへコピー
