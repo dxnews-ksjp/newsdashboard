@@ -152,7 +152,7 @@ def render_page(title, subtitle, content, updated_at, greeting):
     subtitle_html = f'\n        <p class="subtitle">{html.escape(subtitle)}</p>' if subtitle else ""
     # 週間まとめ（scripts/weekly.py が作るページ）があれば、そこへのリンクを出す
     weekly_link = (
-        '\n        <a class="nav-link" href="weekly.html">先週のまとめ ›</a>'
+        '\n          <a class="ai-link" href="weekly.html">過去1週間のニュースをAI要約 ›</a>'
         if (OUTPUT_DIR / "weekly.html").exists() else ""
     )
     greeting_html = "<br>".join(html.escape(line) for line in greeting.splitlines() if line.strip())
@@ -169,11 +169,11 @@ def render_page(title, subtitle, content, updated_at, greeting):
   <div class="inner">
     <div class="header-top">
       <div class="titles">
-        <h1>{title}</h1>{subtitle_html}
+        <div class="title-row">
+          <h1>{title}</h1>{weekly_link}
+        </div>{subtitle_html}
       </div>
-      <div class="header-links">{weekly_link}
-        <p class="updated">最終更新：{updated_at.strftime("%Y/%m/%d %H:%M")}</p>
-      </div>
+      <p class="updated">最終更新：{updated_at.strftime("%Y/%m/%d %H:%M")}</p>
     </div>
     <div class="brand">
       <img class="character" src="character.png" alt="" width="286" height="281">
