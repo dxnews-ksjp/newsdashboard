@@ -118,7 +118,7 @@ ACTIVE_TAB_STYLE = (
 )
 
 
-def render_tabs(tabs, cards_by_tab):
+def render_tabs(tabs, cards_by_tab, top_html=""):
     """タブ切り替え部分を作る。JavaScriptを使わず、ラジオボタン＋CSSで切り替える。"""
     if not tabs:  # タブ設定がない場合は従来どおり全カードを1画面に並べる
         cards = [c for group in cards_by_tab.values() for c in group]
@@ -142,7 +142,8 @@ def render_tabs(tabs, cards_by_tab):
     return (
         "<style>\n" + "\n".join(rules) + "\n</style>\n"
         + "\n".join(radios) + "\n"
-        + '<nav class="tab-bar"><div class="inner">' + "".join(labels) + "</div></nav>\n"
+        # top_html（AI要約ボタン）はタブと同じ台座の一番上に置く
+        + '<nav class="tab-bar"><div class="inner">' + top_html + "".join(labels) + "</div></nav>\n"
         + "\n".join(panels)
     )
 
@@ -150,11 +151,6 @@ def render_tabs(tabs, cards_by_tab):
 def render_page(title, subtitle, content, updated_at, greeting):
     title = html.escape(title)
     subtitle_html = f'\n        <p class="subtitle">{html.escape(subtitle)}</p>' if subtitle else ""
-    # 週間まとめ（scripts/weekly.py が作るページ）があれば、そこへのリンクを出す
-    weekly_link = (
-        '\n        <a class="nav-link" href="weekly.html">先週のまとめ ›</a>'
-        if (OUTPUT_DIR / "weekly.html").exists() else ""
-    )
     greeting_html = "<br>".join(html.escape(line) for line in greeting.splitlines() if line.strip())
     return f"""<!doctype html>
 <html lang="ja">
@@ -171,9 +167,7 @@ def render_page(title, subtitle, content, updated_at, greeting):
       <div class="titles">
         <h1>{title}</h1>{subtitle_html}
       </div>
-      <div class="header-links">{weekly_link}
-        <p class="updated">最終更新：{updated_at.strftime("%Y/%m/%d %H:%M")}</p>
-      </div>
+      <p class="updated">最終更新：{updated_at.strftime("%Y/%m/%d %H:%M")}</p>
     </div>
     <div class="brand">
       <img class="character" src="character.png" alt="" width="286" height="281">
@@ -216,10 +210,15 @@ def main():
         sys.exit("すべてのトピックで取得に失敗したため、ページを更新しませんでした。")
 
     OUTPUT_DIR.mkdir(exist_ok=True)
+    # 週間まとめ（scripts/weekly.py が作るページ）があれば、タブの上にリンクボタンを出す
+    weekly_link = (
+        '<div class="tray-top"><a class="ai-link" href="weekly.html">過去1週間のニュースをAI要約 ›</a></div>'
+        if (OUTPUT_DIR / "weekly.html").exists() else ""
+    )
     page = render_page(
         config.get("title", "ニュースダッシュボード"),
         config.get("subtitle", ""),
-        render_tabs(tabs, cards_by_tab),
+        render_tabs(tabs, cards_by_tab, weekly_link),
         datetime.now(JST),
         config.get("greeting", DEFAULT_GREETING),
     )
