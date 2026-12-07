@@ -212,7 +212,7 @@ def main():
     OUTPUT_DIR.mkdir(exist_ok=True)
     # 週間まとめ（scripts/weekly.py が作るページ）があれば、タブの上にリンクボタンを出す
     weekly_link = (
-        '<a class="ai-link" href="weekly.html">過去1週間のニュースをAI要約 ›</a>'
+        '<div class="tray-top"><a class="ai-link" href="weekly.html">過去1週間のニュースをAI要約 ›</a></div>'
         if (OUTPUT_DIR / "weekly.html").exists() else ""
     )
     page = render_page(
