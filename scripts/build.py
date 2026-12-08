@@ -7,7 +7,9 @@ Python 3.11 以上で動きます（追加のインストールは不要です�
 import html
 import shutil
 import sys
+import time
 import tomllib
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -36,11 +38,25 @@ def load_config():
     return config
 
 
+# Googleニュースが一時的に混み合っている（503など）ときに、待ってからやり直す間隔（秒）
+RETRY_WAITS = [10, 30, 60]
+
+
 def fetch_rss(query):
     url = RSS_URL.format(query=urllib.parse.quote(query))
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
-        return response.read()
+    time.sleep(1)  # 続けて取りに行きすぎないよう、1件ごとに少し間をあける
+    for wait in RETRY_WAITS + [None]:
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read()
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+            # 404 など、やり直しても変わらないエラーはそのまま失敗にする
+            retryable = not isinstance(e, urllib.error.HTTPError) or e.code in (429, 500, 502, 503, 504)
+            if wait is None or not retryable:
+                raise
+            print(f"[再試行] {query}: {e}（{wait}秒後にもう一度試します）", file=sys.stderr)
+            time.sleep(wait)
 
 
 def parse_items(xml_bytes):

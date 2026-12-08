@@ -12,7 +12,10 @@ on:
         type: boolean
         default: false
   # 設定ファイルなどを変更したときにもすぐ作り直す
+  # （作業用ブランチへの push では動かさない＝公開できず「失敗」メールが届くのを防ぐ）
   push:
+    branches:
+      - claude/zen-ritchie-o6zpjf
     paths:
       - "topics.toml"
       - "scripts/**"
