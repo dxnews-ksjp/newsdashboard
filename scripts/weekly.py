@@ -219,7 +219,7 @@ def render_weekly_page(summary, articles, start, end, base, archive_dates, page_
 </head>
 <body>
 <header class="site-header">
-  <a class="nav-link back-link" href="{base}index.html">‹ 今朝のニュースへ</a>
+  <a class="nav-link back-link" href="{base}index.html">‹ 今朝のニュース一覧に戻る</a>
   <div class="inner">
     <div class="header-top">
       <div class="titles">
