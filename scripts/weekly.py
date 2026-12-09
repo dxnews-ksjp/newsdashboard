@@ -219,12 +219,12 @@ def render_weekly_page(summary, articles, start, end, base, archive_dates, page_
 </head>
 <body>
 <header class="site-header">
+  <a class="nav-link back-link" href="{base}index.html">‹ 今朝のニュースへ</a>
   <div class="inner">
     <div class="header-top">
       <div class="titles">
         <h1>{html.escape(page_title)}</h1>
       </div>
-      <a class="nav-link" href="{base}index.html">‹ 今朝のニュースへ</a>
     </div>
     <div class="brand">
       <img class="character" src="{base}character.png" alt="" width="286" height="281">

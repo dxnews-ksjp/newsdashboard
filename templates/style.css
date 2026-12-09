@@ -409,6 +409,12 @@ body::before {
 
 .nav-link:hover { filter: brightness(1.05); }
 
+/* 週間まとめページの「今朝のニュースへ」：白いガラスの外側、タイトルの上に置く */
+.back-link {
+  display: inline-block;
+  margin-bottom: 8px;
+}
+
 /* ---------- 週間まとめページ ---------- */
 .bubble-label {
   display: inline-block;
